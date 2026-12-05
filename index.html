@@ -7,6 +7,8 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Requerimento para Transferência de Imóveis - Cartório Rio das Pedras</title>
+<link id="favicon" rel="icon" type="image/png" href="https://i.imgur.com/lzhbwTM.png">
+<link id="appleIcon" rel="apple-touch-icon" href="https://i.imgur.com/lzhbwTM.png">
 <style>
 :root{--blue:#173d59;--line:#333}
 *{box-sizing:border-box}
@@ -48,8 +50,10 @@ input,select,textarea{font:14px Arial,sans-serif;border:1px solid #cbd5dc;border
 .signrow{display:flex;justify-content:flex-end;align-items:end;gap:15px;margin-top:10px;min-height:37px}
 .signrow.center{justify-content:center}
 .signtext{width:270px;text-align:center;font-size:9pt}
-.signtext .line{border-top:1px solid #000;padding-top:2px}
-.signtext .selected{font-weight:bold}
+.signtext .line{border-top:1px solid #000;padding-top:2px;text-align:center}
+.signtext .selected{font-weight:bold;text-align:center}
+.signer-name{display:block;font-weight:bold;text-transform:uppercase;text-align:center}
+.signer-role{display:block;font-weight:normal;text-transform:none;text-align:center;margin-top:1px}
 .footertext{margin-top:7px;font-size:9pt}
 .actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin:14px 0}
 .cepStatus{font-size:11px;color:#0369a1;margin-top:3px;font-weight:500}
@@ -122,12 +126,12 @@ input,select,textarea{font:14px Arial,sans-serif;border:1px solid #cbd5dc;border
 
  <section class="panel"><h2>Assinatura do cartório</h2><label>Selecione o responsável que assinará</label><select id="assinante">
   <option value="">Selecione...</option>
-  <option>AMANDA CAROLINA RODRIGUES - Escrevente Autorizada</option>
-  <option>MARCIA THAIS FERREIRA RODRIGUES - Escrevente Autorizada</option>
-  <option>RAFAEL ETCHEVERRY VIEIRA DE ALMEIDA - Escrevente Autorizado</option>
-  <option>RODRIGO JOSÉ MÜLLER - Escrevente Substituto</option>
-  <option>CLAUDIO BARBOSA DE FRANÇA - Tabelião</option>
- </select><p class="small">O nome selecionado será impresso abaixo de uma linha para assinatura.</p></section>
+  <option data-nome="AMANDA CAROLINA RODRIGUES" data-funcao="Escrevente Autorizada">AMANDA CAROLINA RODRIGUES - Escrevente Autorizada</option>
+  <option data-nome="MARCIA THAIS FERREIRA RODRIGUES" data-funcao="Escrevente Autorizada">MARCIA THAIS FERREIRA RODRIGUES - Escrevente Autorizada</option>
+  <option data-nome="RAFAEL ETCHEVERRY VIEIRA DE ALMEIDA" data-funcao="Escrevente Autorizado">RAFAEL ETCHEVERRY VIEIRA DE ALMEIDA - Escrevente Autorizado</option>
+  <option data-nome="RODRIGO JOSÉ MÜLLER" data-funcao="Escrevente Substituto">RODRIGO JOSÉ MÜLLER - Escrevente Substituto</option>
+  <option data-nome="CLAUDIO BARBOSA DE FRANÇA" data-funcao="Tabelião">CLAUDIO BARBOSA DE FRANÇA - Tabelião</option>
+ </select><p class="small">O nome em caixa alta e a função selecionados serão impressos centralizados abaixo da linha de assinatura.</p></section>
 
  <div class="actions no-print"><button type="button" class="btn" onclick="limpar()">Limpar formulário</button><button type="button" class="btn main" onclick="atualizarPreview();window.print()">Imprimir / Salvar PDF</button></div>
 </div>
@@ -305,6 +309,20 @@ function aplicarNumeroPadrao(el, atualizar = true){
  if(atualizar) atualizarPreview();
 }
 
+function alternarOutroLogradouro(selectEl, atualizar = true){
+ const card = selectEl.closest('.person');
+ if(!card) return;
+ const wrapOutro = card.querySelector('.outroLogWrap');
+ const inputOutro = card.querySelector('.pOutroLog');
+ if(selectEl.value === 'OUTRA'){
+  wrapOutro.style.display = '';
+ } else {
+  wrapOutro.style.display = 'none';
+  if(inputOutro) inputOutro.value = '';
+ }
+ if(atualizar) atualizarPreview();
+}
+
 function adicionar(tipo, nome){
  const d = document.createElement('div');
  d.className = 'person';
@@ -325,12 +343,16 @@ function adicionar(tipo, nome){
     </div>
     <div class="f3">
      <label class="bold-label">Tipo de logradouro</label>
-     <select class="pTipoLog">
+     <select class="pTipoLog" onchange="alternarOutroLogradouro(this)">
       <option value="RUA" selected>RUA</option>
       <option value="LINHA">LINHA</option>
       <option value="AVENIDA">AVENIDA</option>
       <option value="OUTRA">OUTRA</option>
      </select>
+    </div>
+    <div class="f3 outroLogWrap" style="display:none">
+     <label class="bold-label">Especificar "Outra"</label>
+     <input class="pOutroLog" placeholder="Ex: Estrada, Rodovia, Travessa">
     </div>
     <div class="f">
      <label class="bold-label">Nome da rua</label>
@@ -409,6 +431,7 @@ async function buscarCEPComprador(cepClean, card){
      if(prefixo.startsWith('av')) tipoSelect.value = 'AVENIDA';
      else if(prefixo === 'linha') tipoSelect.value = 'LINHA';
      else tipoSelect.value = 'RUA';
+     alternarOutroLogradouro(tipoSelect, false);
      ruaInput.value = matchPrefixo[2].trim();
     } else {
      ruaInput.value = log;
@@ -456,7 +479,12 @@ function vendedoresHTML(){
  return lista.length ? lista.join('\n') : '—';
 }
 
-function formatarLabelLogradouro(tipo){
+function resolverLabelLogradouro(tipo, outroTexto){
+ if(tipo === 'OUTRA'){
+  const limpo = (outroTexto || '').trim();
+  if(!limpo) return 'Outra';
+  return limpo.charAt(0).toUpperCase() + limpo.slice(1);
+ }
  if(!tipo) return 'Rua';
  return tipo.charAt(0).toUpperCase() + tipo.slice(1).toLowerCase();
 }
@@ -467,6 +495,7 @@ function compradoresHTML(){
   const nome = d.querySelector('.pNome')?.value.trim() || '';
   const cpf = d.querySelector('.pCpf')?.value.trim() || '';
   const tipoLog = d.querySelector('.pTipoLog')?.value || 'RUA';
+  const outroLog = d.querySelector('.pOutroLog')?.value.trim() || '';
   const rua = d.querySelector('.pRua')?.value.trim() || '';
   const num = normalizarNumero(d.querySelector('.pNumero')?.value || '');
   const bairro = d.querySelector('.pBairro')?.value.trim() || '';
@@ -474,10 +503,10 @@ function compradoresHTML(){
   const ufComp = (d.querySelector('.pUf')?.value || '').trim().toUpperCase();
   const cep = d.querySelector('.pCep')?.value.trim() || '';
 
-  const temAlgo = nome || cpf || rua || bairro || cidade || cep || (d.querySelector('.pNumero')?.value.trim());
+  const temAlgo = nome || cpf || rua || bairro || cidade || cep || outroLog || (d.querySelector('.pNumero')?.value.trim());
   if(!temAlgo) return null;
 
-  const labelLog = formatarLabelLogradouro(tipoLog);
+  const labelLog = resolverLabelLogradouro(tipoLog, outroLog);
 
   return `
    <div class="buyer-block">
@@ -504,6 +533,31 @@ function compradoresHTML(){
 function setHTML(id,v){document.getElementById(id).innerHTML=v||''}
 function set(id,v){document.getElementById(id).textContent=v||''}
 
+function atualizarAssinantePreview(){
+ const select = document.getElementById('assinante');
+ const el = document.getElementById('pAssinante');
+ const opt = select?.selectedOptions?.[0];
+
+ if(!select || !select.value){
+  el.textContent = 'Ass. Cartório / Carimbo';
+  return;
+ }
+
+ const nome = (opt?.dataset?.nome || '').toLocaleUpperCase('pt-BR');
+ const funcao = opt?.dataset?.funcao || '';
+
+ if(nome && funcao){
+  el.innerHTML = `<span class="signer-name">${nome}</span><span class="signer-role">${funcao}</span>`;
+ } else {
+  const partes = select.value.split(' - ');
+  const nomeFallback = (partes[0] || select.value).trim().toLocaleUpperCase('pt-BR');
+  const funcaoFallback = (partes.slice(1).join(' - ') || '').trim();
+  el.innerHTML = funcaoFallback
+   ? `<span class="signer-name">${nomeFallback}</span><span class="signer-role">${funcaoFallback}</span>`
+   : `<span class="signer-name">${nomeFallback}</span>`;
+ }
+}
+
 function atualizarPreview(){
  set('pCartorio',val('textoCartorio'));
  setHTML('pVendedores',vendedoresHTML());
@@ -527,8 +581,7 @@ function atualizarPreview(){
  set('pLeste', val('leste'));
  set('pOeste', val('oeste'));
 
- let signer=val('assinante');
- set('pAssinante',signer?signer:'Ass. Cartório / Carimbo');
+ atualizarAssinantePreview();
 }
 
 document.querySelectorAll('input,select,textarea').forEach(el=>{if(!['buscaCidade','uf'].includes(el.id))el.addEventListener('input',atualizarPreview)});
