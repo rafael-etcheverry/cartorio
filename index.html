@@ -1,6 +1,6 @@
 <!-- Chosen Palette: Executive Navy & Slate Paper (Light Slate background #eef2f5, Navy header #173d59, clean white printable paper) -->
-<!-- Application Structure Plan: Full integration of municipality coat of arms/flag auto-fetch alongside Brazil's coat of arms, ViaCEP auto-fill on CEP input, formatted area square meters (m²), custom headers for Cartório Rio das Pedras, bold formatting for key identity/address elements, centered cartório signature placement, and a direct image exception for Fraiburgo. -->
-<!-- Visualization & Content Choices: ITBI Transfer Document -> Goal: Automate heraldry fetching with custom exceptions, address auto-filling via CEP, area formatting with m² suffix, and customized headers. NO SVG / NO Mermaid used. -->
+<!-- Application Structure Plan: Full integration of municipality coat of arms/flag auto-fetch alongside Brazil's coat of arms, ViaCEP auto-fill per buyer, formatted area square meters (m²), custom headers for Cartório Rio das Pedras, bold formatting for key identity/address elements, centered cartório signature placement, and a direct image exception for Fraiburgo. -->
+<!-- Visualization & Content Choices: ITBI Transfer Document -> Goal: Automate heraldry fetching with custom exceptions, per-buyer address auto-filling via CEP, area formatting with m² suffix, and customized headers. NO SVG / NO Mermaid used. -->
 <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -18,17 +18,18 @@ body{margin:0;background:#eef2f5;color:#172633;font-family:Arial,sans-serif}
 .panel{background:#fff;border:1px solid #d8e0e6;border-radius:12px;padding:16px;margin-bottom:14px}
 .panel h2{font-size:15px;color:#173d59;margin:0 0 12px}
 label{font-size:12px;font-weight:650;display:block;margin-bottom:5px;color:#526474}
+label.bold-label{font-weight:700;color:#172633}
 input,select,textarea{font:14px Arial,sans-serif;border:1px solid #cbd5dc;border-radius:7px;padding:9px;width:100%;background:white;color:#172633}
 .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
-.f{grid-column:span 6}.f4{grid-column:span 4}.f3{grid-column:span 3}.full{grid-column:1/-1}
+.f{grid-column:span 6}.f4{grid-column:span 4}.f3{grid-column:span 3}.f2{grid-column:span 2}.full{grid-column:1/-1}
 .btn{border:0;border-radius:7px;padding:10px 13px;cursor:pointer;font-weight:650;background:#e8f0f5;color:#173d59}
 .btn.main{background:#173d59;color:#fff}.btn.del{background:#fff0ef;color:#9c3430;padding:6px 9px}
-.person{border:1px solid #dce3e8;border-radius:8px;padding:10px;margin:8px 0}
-.personhead{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:bold;margin-bottom:8px}
+.person{border:1px solid #dce3e8;border-radius:8px;padding:12px;margin:8px 0;background:#fafcfe}
+.personhead{display:flex;justify-content:flex-end;align-items:center;margin-bottom:8px}
 .rowbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .small{font-size:11px;color:#657786;line-height:1.45}
 .preview{background:white;border:1px solid #cbd5dc;border-radius:10px;padding:16px;margin:16px auto;max-width:1050px}
-.paper{color:#000;font-family:"Times New Roman",serif;font-size:10pt;line-height:1.12}
+.paper{color:#000;font-family:"Times New Roman",serif;font-size:10pt;line-height:1.15}
 .paperhead{display:grid;grid-template-columns:90px 1fr 90px;align-items:center;text-align:center;gap:8px;margin-bottom:7px}
 .flagbox{width:78px;height:70px;display:flex;align-items:center;justify-content:center;margin:auto;overflow:hidden;font:9px Arial;color:#555;text-align:center}
 .flagbox img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
@@ -36,7 +37,10 @@ input,select,textarea{font:14px Arial,sans-serif;border:1px solid #cbd5dc;border
 .paper p{margin:5px 0}
 .papersection{border:1px solid #333;padding:5px 7px;margin-top:5px}
 .papersection strong{font-weight:bold}
-.paperpeople{white-space:pre-wrap}
+.paperpeople{white-space:pre-line}
+.buyer-block{padding:4px 0;border-bottom:1px dashed #bbb}
+.buyer-block:last-child{border-bottom:0;padding-bottom:0}
+.buyer-line{display:flex;flex-wrap:wrap;gap:6px 22px;margin:1px 0}
 .paperline{border-bottom:1px solid #333;min-height:15px;margin-top:5px}
 .papergrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}
 .character{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px}
@@ -48,14 +52,14 @@ input,select,textarea{font:14px Arial,sans-serif;border:1px solid #cbd5dc;border
 .signtext .selected{font-weight:bold}
 .footertext{margin-top:7px;font-size:9pt}
 .actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin:14px 0}
-#cepStatus{font-size:11px;color:#0369a1;margin-top:3px;font-weight:500}
-@media(max-width:650px){.f,.f4,.f3{grid-column:span 12}.paperhead{grid-template-columns:62px 1fr 62px}.flagbox{width:58px;height:52px}}
+.cepStatus{font-size:11px;color:#0369a1;margin-top:3px;font-weight:500}
+@media(max-width:650px){.f,.f4,.f3,.f2{grid-column:span 12}.paperhead{grid-template-columns:62px 1fr 62px}.flagbox{width:58px;height:52px}}
 @page{size:A4 portrait;margin:8mm}
 @media print{
  body{background:#fff;margin:0}
  .top,.controls,.no-print{display:none!important}
  .preview{border:0;border-radius:0;padding:0;margin:0;max-width:none}
- .paper{font-family:"Times New Roman",serif;font-size:10pt;line-height:1.03;color:#000}
+ .paper{font-family:"Times New Roman",serif;font-size:10pt;line-height:1.05;color:#000}
  .papersection{padding:3px 5px;margin-top:3px;break-inside:avoid}
  .paperhead{margin-bottom:4px;grid-template-columns:76px 1fr 76px}
  .flagbox{width:68px;height:58px}
@@ -100,22 +104,8 @@ input,select,textarea{font:14px Arial,sans-serif;border:1px solid #cbd5dc;border
   </div>
  </section>
 
- <section class="panel"><h2>Vendedores</h2><div id="vendedores"></div><button class="btn no-print" onclick="adicionar('vendedores','Vendedor')">＋ Adicionar vendedor</button></section>
- <section class="panel"><h2>Compradores</h2><div id="compradores"></div><button class="btn no-print" onclick="adicionar('compradores','Comprador')">＋ Adicionar comprador</button>
-  <div class="grid" style="margin-top:12px">
-   <div class="f3">
-    <label>CEP</label>
-    <input id="cep" oninput="cepMask(this)" placeholder="00000-000">
-    <div id="cepStatus"></div>
-   </div>
-   <div class="f"><label>Rua / Logradouro</label><input id="rua"></div>
-   <div class="f3"><label>Nº</label><input id="numero"></div>
-   <div class="f4"><label>Bairro / Distrito</label><input id="bairro"></div>
-   <div class="f4"><label>Cidade do endereço</label><input id="cidadeEndereco"></div>
-   <div class="f4"><label>UF</label><input id="ufEndereco" maxlength="2" value="SC"></div>
-   <div class="f"><label>Telefone</label><input id="telefone"></div>
-  </div>
- </section>
+ <section class="panel"><h2>Vendedores</h2><div id="vendedores"></div><button type="button" class="btn no-print" onclick="adicionar('vendedores','Vendedor')">＋ Adicionar vendedor</button></section>
+ <section class="panel"><h2>Compradores</h2><div id="compradores"></div><button type="button" class="btn no-print" onclick="adicionar('compradores','Comprador')">＋ Adicionar comprador</button></section>
 
  <section class="panel"><h2>Negociação e características do imóvel</h2>
   <div class="grid">
@@ -139,7 +129,7 @@ input,select,textarea{font:14px Arial,sans-serif;border:1px solid #cbd5dc;border
   <option>CLAUDIO BARBOSA DE FRANÇA - Tabelião</option>
  </select><p class="small">O nome selecionado será impresso abaixo de uma linha para assinatura.</p></section>
 
- <div class="actions no-print"><button class="btn" onclick="limpar()">Limpar formulário</button><button class="btn main" onclick="atualizarPreview();window.print()">Imprimir / Salvar PDF</button></div>
+ <div class="actions no-print"><button type="button" class="btn" onclick="limpar()">Limpar formulário</button><button type="button" class="btn main" onclick="atualizarPreview();window.print()">Imprimir / Salvar PDF</button></div>
 </div>
 
 <div class="preview"><div class="paper" id="documento">
@@ -150,7 +140,7 @@ input,select,textarea{font:14px Arial,sans-serif;border:1px solid #cbd5dc;border
  </div>
  <div class="papersection" id="pCartorio">O cartorário Claudio Barbosa de França vem mui respeitosamente requerer autorização da Secretaria de Planejamento para transferência do imóvel abaixo relacionado.</div>
  <div class="papersection"><strong>Vendedores:</strong><div class="paperpeople" id="pVendedores">—</div></div>
- <div class="papersection"><strong>Compradores:</strong><div class="paperpeople" id="pCompradores">—</div><div id="pEndereco"></div></div>
+ <div class="papersection"><strong>Compradores:</strong><div id="pCompradores">—</div></div>
  <div class="papersection"><strong>Declaração:</strong> Cientes do disposto na Lei 8.137/90 e artigo 299 do Código Penal declaram os vendedores e os compradores que a negociação foi realizada pelo valor de <strong id="pValor">R$ 0,00</strong>.</div>
  <div class="signrow"><div class="signtext"><div class="line">Vendedor(es)</div></div><div class="signtext"><div class="line">Comprador(es)</div></div></div>
  <div class="papersection"><strong>Características do Imóvel:</strong><div class="character">
@@ -160,7 +150,7 @@ input,select,textarea{font:14px Arial,sans-serif;border:1px solid #cbd5dc;border
   <div class="charfull"><strong>Confrontações do Terreno:</strong></div><div class="charfull"><strong>Norte:</strong> <span id="pNorte"></span></div><div class="charfull"><strong>Sul:</strong> <span id="pSul"></span></div><div class="charfull"><strong>Leste:</strong> <span id="pLeste"></span></div><div class="charfull"><strong>Oeste:</strong> <span id="pOeste"></span></div>
  </div><div class="signrow center"><div class="signtext"><div class="line selected" id="pAssinante">Ass. Cartório / Carimbo</div></div></div></div>
  <div class="papersection"><strong>Secretaria de Planejamento:</strong><p>Este documento protocolado autoriza o cartório a proceder a lavratura da escritura, bem como o registro de imóveis a efetuar o devido registro do imóvel acima descrito.</p><div class="papergrid"><div id="pCidadeData">__________, ____ de __________ de ______.</div><div>Inscrição Imobiliária: ______________________________</div></div><div class="signrow"><div class="signtext"><div class="line">Assinatura / Carimbo</div></div></div></div>
- <div class="papersection"><strong>Secretaria de Finanças / Departamento de Tributação:</strong><div class="papergrid" style="margin-top:5px"><div>Valor arbitrado: R$ __________________</div><div>ITBI: R$ __________________</div><div>DAM: ____________________</div></div><p><strong>Certidão de Débito:</strong> Certificamos conforme requerido que o(s) vendedor(es): ______________________________________________</p><p>(　) Devem　 (　) Nada devem à Fazenda Municipal por esta repartição até a presente data.</p><p id="pCidadeData2">__________, ____ de __________ de ______.</p><div class="signrow"><div class="signtext"><div class="line">Assinatura / Carimbo</div></div></div></div>
+ <div class="papersection"><strong>Secretaria de Finanças / Departamento de Tributação:</strong><div class="papergrid" style="margin-top:5px"><div>Valor arbitrado: R$ __________________</div><div>ITBI: R$ __________________</div><div>DAM: ____________________</div></div><p><strong>Certidão de Débito:</strong> Certificamos conforme requerido que o(s) vendedor(es): ______________________________________________</p><p>( ) Devem  ( ) Nada devem à Fazenda Municipal por esta repartição até a presente data.</p><p id="pCidadeData2">__________, ____ de __________ de ______.</p><div class="signrow"><div class="signtext"><div class="line">Assinatura / Carimbo</div></div></div></div>
 </div></div>
 
 <script>
@@ -300,30 +290,133 @@ async function buscarEmblemaAutomatico() {
  }
 }
 
-let n={vendedores:0,compradores:0};
-function adicionar(tipo,nome){let i=++n[tipo],d=document.createElement('div');d.className='person';d.innerHTML=`<div class="personhead"><span>${nome} ${i}</span><button type="button" class="btn del no-print" onclick="this.closest('.person').remove();atualizarPreview()">Remover</button></div><div class="grid"><div class="f"><label>Nome completo</label><input class="pNome"></div><div class="f"><label>CPF</label><input class="pCpf" maxlength="14" placeholder="000.000.000-00" oninput="cpfMask(this)"></div></div>`;document.getElementById(tipo).appendChild(d);d.querySelectorAll('input').forEach(x=>x.addEventListener('input',atualizarPreview));}
-function cpfMask(el){let v=el.value.replace(/\D/g,'').slice(0,11);v=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');el.value=v;atualizarPreview()}
+function normalizarNumero(valor){
+ const limpo = (valor || '').trim();
+ if(!limpo) return 's/nº';
+ const semPontuacao = limpo.toLowerCase().replace(/[./º°\s-]/g, '');
+ if(semPontuacao === 'sn' || semPontuacao === 'semnumero' || semPontuacao === 'semnro'){
+  return 's/nº';
+ }
+ return limpo;
+}
 
-function cepMask(el){
+function aplicarNumeroPadrao(el, atualizar = true){
+ el.value = normalizarNumero(el.value);
+ if(atualizar) atualizarPreview();
+}
+
+function adicionar(tipo, nome){
+ const d = document.createElement('div');
+ d.className = 'person';
+
+ if(tipo === 'compradores'){
+  d.innerHTML = `
+   <div class="personhead">
+    <button type="button" class="btn del no-print" onclick="this.closest('.person').remove();atualizarPreview()">Remover</button>
+   </div>
+   <div class="grid">
+    <div class="f">
+     <label class="bold-label">Comprador</label>
+     <input class="pNome" placeholder="Nome completo">
+    </div>
+    <div class="f">
+     <label class="bold-label">CPF</label>
+     <input class="pCpf" maxlength="14" placeholder="000.000.000-00" oninput="cpfMask(this)">
+    </div>
+    <div class="f3">
+     <label class="bold-label">Tipo de logradouro</label>
+     <select class="pTipoLog">
+      <option value="RUA" selected>RUA</option>
+      <option value="LINHA">LINHA</option>
+      <option value="AVENIDA">AVENIDA</option>
+      <option value="OUTRA">OUTRA</option>
+     </select>
+    </div>
+    <div class="f">
+     <label class="bold-label">Nome da rua</label>
+     <input class="pRua" placeholder="Nome do logradouro">
+    </div>
+    <div class="f3">
+     <label class="bold-label">CEP</label>
+     <input class="pCep" placeholder="00000-000" oninput="cepCompradorMask(this)">
+     <div class="cepStatus"></div>
+    </div>
+    <div class="f2">
+     <label class="bold-label">N°</label>
+     <input class="pNumero" placeholder="s/nº" onblur="aplicarNumeroPadrao(this)">
+    </div>
+    <div class="f4">
+     <label class="bold-label">Bairro</label>
+     <input class="pBairro" placeholder="Bairro">
+    </div>
+    <div class="f4">
+     <label class="bold-label">Cidade</label>
+     <input class="pCidade" placeholder="Cidade">
+    </div>
+    <div class="f2">
+     <label class="bold-label">UF</label>
+     <input class="pUf" maxlength="2" value="SC" placeholder="UF" oninput="this.value=this.value.toUpperCase();atualizarPreview()">
+    </div>
+   </div>`;
+ } else {
+  d.innerHTML = `
+   <div class="personhead">
+    <span>${nome}</span>
+    <button type="button" class="btn del no-print" onclick="this.closest('.person').remove();atualizarPreview()">Remover</button>
+   </div>
+   <div class="grid">
+    <div class="f"><label class="bold-label">Nome completo</label><input class="pNome"></div>
+    <div class="f"><label class="bold-label">CPF</label><input class="pCpf" maxlength="14" placeholder="000.000.000-00" oninput="cpfMask(this)"></div>
+   </div>`;
+ }
+
+ document.getElementById(tipo).appendChild(d);
+ d.querySelectorAll('input,select').forEach(x => x.addEventListener('input', atualizarPreview));
+ d.querySelectorAll('select').forEach(x => x.addEventListener('change', atualizarPreview));
+}
+
+function cpfMask(el){
+ let v=el.value.replace(/\D/g,'').slice(0,11);
+ v=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+ el.value=v;
+ atualizarPreview();
+}
+
+function cepCompradorMask(el){
  let v=el.value.replace(/\D/g,'').slice(0,8);
  el.value=v.length>5?v.slice(0,5)+'-'+v.slice(5):v;
- if(v.length===8){
-  buscarCEP(v);
+ const card = el.closest('.person');
+ if(v.length===8 && card){
+  buscarCEPComprador(v, card);
  }
  atualizarPreview();
 }
 
-async function buscarCEP(cepClean){
- const statusEl = document.getElementById('cepStatus');
+async function buscarCEPComprador(cepClean, card){
+ const statusEl = card.querySelector('.cepStatus');
  statusEl.textContent = '⏳ Buscando endereço pelo CEP...';
  try {
   const r = await fetch(`https://viacep.com.br/ws/${cepClean}/json/`);
   const d = await r.json();
   if(!d.erro){
-   document.getElementById('rua').value = d.logradouro || '';
-   document.getElementById('bairro').value = d.bairro || '';
-   document.getElementById('cidadeEndereco').value = d.localidade || '';
-   document.getElementById('ufEndereco').value = d.uf || '';
+   const log = (d.logradouro || '').trim();
+   const ruaInput = card.querySelector('.pRua');
+   const tipoSelect = card.querySelector('.pTipoLog');
+   if(log){
+    const matchPrefixo = log.match(/^(rua|avenida|av\.?|linha)\s+(.*)$/i);
+    if(matchPrefixo){
+     const prefixo = matchPrefixo[1].toLowerCase();
+     if(prefixo.startsWith('av')) tipoSelect.value = 'AVENIDA';
+     else if(prefixo === 'linha') tipoSelect.value = 'LINHA';
+     else tipoSelect.value = 'RUA';
+     ruaInput.value = matchPrefixo[2].trim();
+    } else {
+     ruaInput.value = log;
+    }
+   }
+   card.querySelector('.pBairro').value = d.bairro || '';
+   card.querySelector('.pCidade').value = d.localidade || '';
+   if(d.uf) card.querySelector('.pUf').value = d.uf.toUpperCase();
    statusEl.textContent = '✓ Endereço preenchido automaticamente!';
    atualizarPreview();
   } else {
@@ -351,15 +444,61 @@ function formatarAreaExtenso(valorStr){
 
 function val(id){return document.getElementById(id)?.value||''}
 
-function pessoas(id){
- return [...document.querySelectorAll('#'+id+' .person')].map(d=>({
+function vendedoresHTML(){
+ const lista = [...document.querySelectorAll('#vendedores .person')].map(d=>({
   nome: d.querySelector('.pNome').value.trim(),
   cpf: d.querySelector('.pCpf').value.trim()
  })).filter(p=>p.nome||p.cpf).map(p=>{
   let res = p.nome ? `<strong>${p.nome}</strong>` : '';
-  if (p.cpf) res += (res ? ' — CPF: ' : 'CPF: ') + `<strong>${p.cpf}</strong>`;
+  if (p.cpf) res += (res ? ' — <strong>CPF:</strong> ' : '<strong>CPF:</strong> ') + `<strong>${p.cpf}</strong>`;
   return res;
- }).join('\n') || '—';
+ });
+ return lista.length ? lista.join('\n') : '—';
+}
+
+function formatarLabelLogradouro(tipo){
+ if(!tipo) return 'Rua';
+ return tipo.charAt(0).toUpperCase() + tipo.slice(1).toLowerCase();
+}
+
+function compradoresHTML(){
+ const cards = [...document.querySelectorAll('#compradores .person')];
+ const blocos = cards.map(d => {
+  const nome = d.querySelector('.pNome')?.value.trim() || '';
+  const cpf = d.querySelector('.pCpf')?.value.trim() || '';
+  const tipoLog = d.querySelector('.pTipoLog')?.value || 'RUA';
+  const rua = d.querySelector('.pRua')?.value.trim() || '';
+  const num = normalizarNumero(d.querySelector('.pNumero')?.value || '');
+  const bairro = d.querySelector('.pBairro')?.value.trim() || '';
+  const cidade = d.querySelector('.pCidade')?.value.trim() || '';
+  const ufComp = (d.querySelector('.pUf')?.value || '').trim().toUpperCase();
+  const cep = d.querySelector('.pCep')?.value.trim() || '';
+
+  const temAlgo = nome || cpf || rua || bairro || cidade || cep || (d.querySelector('.pNumero')?.value.trim());
+  if(!temAlgo) return null;
+
+  const labelLog = formatarLabelLogradouro(tipoLog);
+
+  return `
+   <div class="buyer-block">
+    <div class="buyer-line">
+     <span><strong>Comprador:</strong> ${nome || '—'}</span>
+     <span><strong>CPF:</strong> ${cpf || '—'}</span>
+    </div>
+    <div class="buyer-line">
+     <span><strong>${labelLog}:</strong> ${rua || '—'}</span>
+     <span><strong>n°:</strong> ${num}</span>
+     <span><strong>Bairro:</strong> ${bairro || '—'}</span>
+    </div>
+    <div class="buyer-line">
+     <span><strong>Cidade:</strong> ${cidade || '—'}</span>
+     <span><strong>UF:</strong> ${ufComp || '—'}</span>
+     <span><strong>CEP:</strong> ${cep || '—'}</span>
+    </div>
+   </div>`;
+ }).filter(Boolean);
+
+ return blocos.length ? blocos.join('') : '—';
 }
 
 function setHTML(id,v){document.getElementById(id).innerHTML=v||''}
@@ -367,19 +506,8 @@ function set(id,v){document.getElementById(id).textContent=v||''}
 
 function atualizarPreview(){
  set('pCartorio',val('textoCartorio'));
- setHTML('pVendedores',pessoas('vendedores'));
- setHTML('pCompradores',pessoas('compradores'));
- 
- const rua = val('rua') ? `<strong>${val('rua')}</strong>` : '';
- const num = val('numero') ? `Nº <strong>${val('numero')}</strong>` : '';
- const cep = val('cep') ? `CEP: <strong>${val('cep')}</strong>` : '';
- const bairro = val('bairro') ? `Bairro: <strong>${val('bairro')}</strong>` : '';
- const cid = val('cidadeEndereco') ? `<strong>${val('cidadeEndereco')}</strong>` : '';
- const ufEnd = val('ufEndereco') ? `<strong>${val('ufEndereco')}</strong>` : '';
- const tel = val('telefone') ? `Telefone: <strong>${val('telefone')}</strong>` : '';
- 
- const endereco=[rua, num, cep, bairro, cid, ufEnd, tel].filter(Boolean).join(' • ');
- setHTML('pEndereco', endereco);
+ setHTML('pVendedores',vendedoresHTML());
+ setHTML('pCompradores',compradoresHTML());
  
  set('pValor',val('valor')||'R$ 0,00');
  
@@ -409,11 +537,8 @@ document.getElementById('assinante').addEventListener('change',atualizarPreview)
 function limpar(){
  if(!confirm('Apagar todos os dados preenchidos?'))return;
  document.querySelectorAll('input').forEach(x=>x.value='');
- document.getElementById('ufEndereco').value='SC';
  document.getElementById('vendedores').innerHTML='';
  document.getElementById('compradores').innerHTML='';
- document.getElementById('cepStatus').textContent='';
- n={vendedores:0,compradores:0};
  adicionar('vendedores','Vendedor');
  adicionar('compradores','Comprador');
  document.getElementById('bandeiraPreview').textContent='Brasão Municipal';
