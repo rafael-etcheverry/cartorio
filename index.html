@@ -1,7 +1,3 @@
-<!-- Chosen Palette: Executive Navy & Slate Paper (Light Slate background #eef2f5, Navy header #173d59, clean white printable paper) -->
-<!-- Application Structure Plan: Full integration of municipality coat of arms/flag auto-fetch alongside Brazil's coat of arms, ViaCEP auto-fill per buyer, formatted area square meters (m²), custom headers for Cartório Rio das Pedras, bold formatting for key identity/address elements, centered cartório signature placement, and a direct image exception for Fraiburgo. -->
-<!-- Visualization & Content Choices: ITBI Transfer Document -> Goal: Automate heraldry fetching with custom exceptions, per-buyer address auto-filling via CEP, area formatting with m² suffix, and customized headers. NO SVG / NO Mermaid used. -->
-<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -462,7 +458,7 @@ function formatarAreaInput(el){
 
 function formatarAreaExtenso(valorStr){
  if(!valorStr || valorStr.trim()==='') return '—';
- return `<strong>${valorStr} m²</strong>`;
+ return `${valorStr} m²`;
 }
 
 function val(id){return document.getElementById(id)?.value||''}
